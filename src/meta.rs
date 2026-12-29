@@ -19,8 +19,10 @@ pub struct NodeMeta {
     pub iface_hash: String,
     pub cpu_model: String,
     pub cpu_cores: u32,
-    pub mem_total: u64,
-    pub disk_total: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mem_total: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub disk_total: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ipv4: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -46,8 +48,8 @@ mod tests {
             iface_hash: "a1b2c3d4".to_string(),
             cpu_model: "AMD EPYC 7763".to_string(),
             cpu_cores: 2,
-            mem_total: 2_147_483_648,
-            disk_total: 42_949_672_960,
+            mem_total: Some(2_147_483_648),
+            disk_total: None,
             ipv4: Some("203.0.113.10".to_string()),
             ipv6: None,
             interfaces: vec!["eth0".to_string(), "wg0".to_string()],
@@ -61,6 +63,7 @@ mod tests {
 
         assert!(json.contains(r#""ipv4":"203.0.113.10""#));
         assert!(!json.contains("ipv6"));
+        assert!(!json.contains("disk_total"));
 
         let decoded: NodeMeta = from_wire_json(&json).expect("deserialize NodeMeta");
         assert_eq!(decoded, meta);
